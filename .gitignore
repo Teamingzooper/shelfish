@@ -25,3 +25,6 @@ xcuserdata/
 # Backups
 *.swp
 *~
+
+# Build output
+dist/
