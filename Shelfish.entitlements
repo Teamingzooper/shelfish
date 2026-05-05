@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	    Shelfish ships UN-sandboxed by default so the user-dropped files
+	    flow naturally and the managed Temp/ folder lives under
+	    ~/Library/Application Support/. If you want to ship via the
+	    Mac App Store, enable the sandbox below and add the matching
+	    file-access entitlements.
+	-->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+
+	<!-- Uncomment if you enable the sandbox: -->
+	<!--
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	-->
+</dict>
+</plist>
