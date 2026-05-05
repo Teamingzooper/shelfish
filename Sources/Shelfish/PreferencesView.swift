@@ -7,9 +7,22 @@ struct PreferencesView: View {
 
     @Environment(\.modelContext) private var context
     @Query private var allItems: [StashedItem]
+    @State private var openAtLogin: Bool = false
 
     var body: some View {
         Form {
+            Section("Startup") {
+                Toggle("Open at Login", isOn: $openAtLogin)
+                    .onChange(of: openAtLogin) { _, new in
+                        LoginItemManager.setEnabled(new)
+                        // Re-sync in case the system rejected the change.
+                        openAtLogin = LoginItemManager.isEnabled
+                    }
+                Text("Shelfish must be in /Applications/ for this to take effect.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Shelf Life") {
                 Picker("Auto-cleanup", selection: $lifeRaw) {
                     ForEach(ShelfLife.allCases) { life in
@@ -55,6 +68,9 @@ struct PreferencesView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 460, height: 380)
+        .frame(width: 460, height: 480)
+        .task {
+            openAtLogin = LoginItemManager.isEnabled
+        }
     }
 }

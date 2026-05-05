@@ -24,6 +24,9 @@ struct ShelfView: View {
     @State private var quickLookURL: URL?
     @State private var isDropTargeted: Bool = false
     @State private var dropPulse: CGFloat = 1.0
+    /// First-launch onboarding flag. Set to true once the user dismisses the
+    /// onboarding card, OR auto-graduates the moment they add their first item.
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding: Bool = false
     /// Set when an ItemTile starts a drag-out from inside the popover. Checked
     /// in `.onDrop` so we don't import a duplicate when the user drags a tile
     /// around and releases over the same shelf.
@@ -60,6 +63,14 @@ struct ShelfView: View {
         }
         .animation(.spring(response: 0.45, dampingFraction: 0.7), value: items.count)
         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isDropTargeted)
+        .onChange(of: items.count) { _, new in
+            // First successful stash auto-graduates the user past onboarding.
+            if new > 0 && !hasSeenOnboarding {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                    hasSeenOnboarding = true
+                }
+            }
+        }
         .onChange(of: isDropTargeted) { _, targeted in
             if targeted {
                 withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) {
@@ -126,7 +137,14 @@ struct ShelfView: View {
 
     @ViewBuilder
     private var content: some View {
-        if items.isEmpty {
+        if items.isEmpty && !hasSeenOnboarding {
+            OnboardingView(onDismiss: {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                    hasSeenOnboarding = true
+                }
+            })
+            .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        } else if items.isEmpty {
             EmptyShelfView()
                 .transition(.opacity.combined(with: .scale(scale: 0.95)))
         } else {

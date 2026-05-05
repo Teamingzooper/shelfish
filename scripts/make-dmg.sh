@@ -81,6 +81,15 @@ hdiutil create \
     "$DMG_RW" >/dev/null
 
 echo "==> Mounting and styling"
+# Defensive: detach any leftover mount under our volume name (e.g. from a
+# previous failed run that left "/Volumes/Shelfish" attached). Otherwise
+# this mount lands at "/Volumes/Shelfish 1" and the AppleScript can't find it.
+for stale in "/Volumes/$VOL_NAME" "/Volumes/$VOL_NAME 1" "/Volumes/$VOL_NAME 2"; do
+    if [ -d "$stale" ]; then
+        hdiutil detach "$stale" -force 2>/dev/null || true
+    fi
+done
+
 # Mount under /Volumes/$VOL_NAME so the AppleScript `tell disk "Shelfish"`
 # resolves cleanly. Mounting at a custom path makes Finder's "disk" lookup
 # unreliable.
